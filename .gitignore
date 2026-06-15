@@ -1,0 +1,8 @@
+## Local SQL Server credentials (use appsettings.Local.json.example as template)
+appsettings.Local.json
+
+bin/
+obj/
+.vs/
+*.user
+*.db

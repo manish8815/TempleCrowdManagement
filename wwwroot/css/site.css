@@ -1,0 +1,48 @@
+html {
+  font-size: 14px;
+  position: relative;
+  min-height: 100%;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+body {
+  margin-bottom: 60px;
+  background-color: #f8f9fa;
+}
+
+.hero-search {
+  min-height: 40vh;
+  display: flex;
+  align-items: center;
+}
+
+#templeSearchResults {
+  max-height: 320px;
+  overflow-y: auto;
+  border-radius: 0 0 0.375rem 0.375rem;
+}
+
+#templeSearchResults .list-group-item {
+  position: relative;
+}
+
+.chart-card canvas {
+  max-height: 320px;
+}
+
+.timeframe-pills .btn.active {
+  font-weight: 600;
+}
+
+.footer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  white-space: nowrap;
+  line-height: 60px;
+}

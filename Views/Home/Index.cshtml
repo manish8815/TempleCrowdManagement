@@ -1,0 +1,56 @@
+﻿@{
+    ViewData["Title"] = "Temple Crowd Insights";
+}
+
+<section class="hero-search py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 text-center">
+            <h1 class="display-6 fw-bold mb-3">Plan your temple visit wisely</h1>
+            <p class="lead text-muted mb-4">
+                Search temples, check crowd trends, and register your visit — all with privacy-safe crowd data.
+            </p>
+            <div class="input-group input-group-lg shadow-sm">
+                <span class="input-group-text bg-white border-end-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85zm-5.242.656a5 5 0 1 1 0-10 5 5 0 0 1 0 10z"/></svg>
+                </span>
+                <input type="search" id="templeSearchInput" class="form-control border-start-0" placeholder="Search by temple name or city..." autocomplete="off" aria-label="Search temples" />
+            </div>
+            <ul id="templeSearchResults" class="list-group list-group-flush shadow-sm mt-0 text-start d-none"></ul>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        (function () {
+            const input = document.getElementById('templeSearchInput');
+            const results = document.getElementById('templeSearchResults');
+            let debounceTimer;
+
+            input.addEventListener('input', function () {
+                clearTimeout(debounceTimer);
+                const q = input.value.trim();
+                if (q.length < 2) {
+                    results.classList.add('d-none');
+                    results.innerHTML = '';
+                    return;
+                }
+                debounceTimer = setTimeout(async () => {
+                    const res = await fetch(`/Temples/Search?q=${encodeURIComponent(q)}`);
+                    const data = await res.json();
+                    if (!data.length) {
+                        results.innerHTML = '<li class="list-group-item text-muted">No temples found</li>';
+                    } else {
+                        results.innerHTML = data.map(t =>
+                            `<li class="list-group-item list-group-item-action">
+                                <a href="/Temples/Details/${t.id}" class="stretched-link text-decoration-none text-dark">
+                                    <strong>${t.name}</strong><br/><small class="text-muted">${t.location}</small>
+                                </a>
+                            </li>`).join('');
+                    }
+                    results.classList.remove('d-none');
+                }, 300);
+            });
+        })();
+    </script>
+}

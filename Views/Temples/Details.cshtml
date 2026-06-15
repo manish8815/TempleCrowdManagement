@@ -1,0 +1,130 @@
+@model TempleCrowdManagement.ViewModels.TempleDetailsViewModel
+@{
+    ViewData["Title"] = Model.Name;
+    var isAuthenticated = User.Identity?.IsAuthenticated == true;
+    var hasBooking = Model.UserBooking?.HasExistingBooking == true;
+}
+
+<div class="temple-details" data-temple-id="@Model.Id" data-selected-date="@Model.SelectedDate.ToString("yyyy-MM-dd")">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item active">@Model.Name</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <h1 class="h2 fw-bold">@Model.Name</h1>
+            <p class="text-muted mb-2"><span class="badge bg-secondary">@Model.Location</span></p>
+            @if (!string.IsNullOrWhiteSpace(Model.Description))
+            {
+                <p class="text-secondary">@Model.Description</p>
+            }
+
+            <div class="card shadow-sm border-0 mt-4">
+                <div class="card-body">
+                    <label for="visitDatePicker" class="form-label fw-semibold">Select visit date</label>
+                    <input type="date" id="visitDatePicker" class="form-control form-control-lg"
+                           value="@Model.SelectedDate.ToString("yyyy-MM-dd")"
+                           min="@DateOnly.FromDateTime(DateTime.Today).ToString("yyyy-MM-dd")" />
+
+                    <div id="headcountDisplay" class="alert mt-3 mb-0 d-none" role="status"></div>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                @if (isAuthenticated)
+                {
+                    <button type="button" id="btnVisiting" class="btn btn-primary btn-lg w-100">
+                        @(hasBooking ? "View / Edit My Visit" : "I'm Visiting")
+                    </button>
+                }
+                else
+                {
+                    <a class="btn btn-primary btn-lg w-100"
+                       asp-area="Identity" asp-page="/Account/Login"
+                       asp-route-returnUrl="@Model.ReturnUrl">
+                        I'm Visiting — Sign in to register
+                    </a>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card shadow-sm border-0 chart-card">
+                <div class="card-header bg-white border-0 pt-3 pb-0">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h2 class="h5 mb-0">Crowd trend (historical)</h2>
+                        <div class="btn-group timeframe-pills" role="group" aria-label="Chart time frame">
+                            <button type="button" class="btn btn-outline-primary btn-sm active" data-timeframe="1M">1M</button>
+                            <button type="button" class="btn btn-outline-primary btn-sm" data-timeframe="3M">3M</button>
+                            <button type="button" class="btn btn-outline-primary btn-sm" data-timeframe="6M">6M</button>
+                            <button type="button" class="btn btn-outline-primary btn-sm" data-timeframe="1Y">1Y</button>
+                        </div>
+                    </div>
+                    <p class="small text-muted mt-2 mb-0">Low-traffic periods are privacy-masked on the chart.</p>
+                </div>
+                <div class="card-body">
+                    <canvas id="crowdChart" height="120" aria-label="Historical crowd chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (isAuthenticated)
+{
+    <div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="bookingModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="bookingModalLabel">@(hasBooking ? "Update your visit" : "Register your visit")</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="bookingAlert" class="alert d-none" role="alert"></div>
+                    <form id="bookingForm">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="TempleId" value="@Model.Id" />
+                        <input type="hidden" name="VisitDate" id="bookingVisitDate" value="@Model.SelectedDate.ToString("yyyy-MM-dd")" />
+                        <input type="hidden" id="existingBookingId" value="@(Model.UserBooking?.BookingId)" />
+
+                        <div class="mb-3">
+                            <label for="headCountInput" class="form-label">Number of people in your group</label>
+                            <input type="number" class="form-control" id="headCountInput" name="HeadCount"
+                                   min="1" max="50" required
+                                   value="@(hasBooking ? Model.UserBooking!.HeadCount : 1)" />
+                            <div class="form-text">Maximum 50 people per submission.</div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer flex-wrap">
+                    @if (hasBooking)
+                    {
+                        <button type="button" class="btn btn-outline-danger me-auto" id="btnCancelBooking">Cancel visit</button>
+                    }
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-primary" id="btnSaveBooking">
+                        @(hasBooking ? "Update entry" : "Submit")
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+    <script>
+        window.templePageConfig = {
+            templeId: @Model.Id,
+            selectedDate: '@Model.SelectedDate.ToString("yyyy-MM-dd")',
+            isAuthenticated: @(isAuthenticated.ToString().ToLowerInvariant()),
+            hasExistingBooking: @(hasBooking.ToString().ToLowerInvariant()),
+            bookingId: @(Model.UserBooking?.BookingId?.ToString() ?? "null"),
+            headCount: @(hasBooking ? Model.UserBooking!.HeadCount : 1)
+        };
+    </script>
+    <script src="~/js/temple-details.js" asp-append-version="true"></script>
+}

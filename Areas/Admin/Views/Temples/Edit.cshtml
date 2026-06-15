@@ -1,0 +1,60 @@
+@model TempleFormViewModel
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Add temple" : "Edit temple";
+}
+
+<h1 class="h3 mb-4">@ViewData["Title"]</h1>
+
+@if (!Model.Places.Any())
+{
+    <div class="alert alert-warning">
+        Add at least one <a asp-area="Admin" asp-controller="Places" asp-action="Create">place</a> before creating a temple.
+    </div>
+}
+
+<form asp-action="Save" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="Id" />
+
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="PlaceId" class="form-label"></label>
+            <select asp-for="PlaceId" asp-items="Model.Places" class="form-select">
+                <option value="">— Select place —</option>
+            </select>
+            <span asp-validation-for="PlaceId" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Locality" class="form-label"></label>
+            <input asp-for="Locality" class="form-control" placeholder="e.g. Tirumala hills" />
+            <span asp-validation-for="Locality" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+        <div class="col-12">
+            <div class="form-check">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary" @(Model.Places.Any() ? "" : "disabled")>Save</button>
+        <a asp-action="Index" class="btn btn-link">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

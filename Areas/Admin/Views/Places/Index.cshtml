@@ -1,0 +1,60 @@
+@model IReadOnlyList<Place>
+@{
+    ViewData["Title"] = "Manage Places";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Places</h1>
+    <a class="btn btn-primary" asp-action="Create">Add place</a>
+</div>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Name</th>
+                <th>State</th>
+                <th>Country</th>
+                <th>Temples</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var place in Model)
+        {
+            <tr>
+                <td>@place.Name</td>
+                <td>@(place.State ?? "—")</td>
+                <td>@place.Country</td>
+                <td>@place.Temples.Count</td>
+                <td>
+                    @if (place.IsActive)
+                    { <span class="badge bg-success">Active</span> }
+                    else
+                    { <span class="badge bg-secondary">Inactive</span> }
+                </td>
+                <td class="text-end text-nowrap">
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@place.Id">Edit</a>
+                    <form asp-action="Delete" asp-route-id="@place.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Delete this place?');">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+<p class="text-muted small">Places are cities or regions. Link temples to a place when you add them.</p>
